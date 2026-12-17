@@ -94,7 +94,7 @@ export class Pricing {
       commissionSubtext: '(lowest Indian gateway charge: 1.5 %)*',
       features: [
         'Includes all features available in the Advanced Plan +',
-        ' AI',
+        // ' AI',
         'Theme AI',
         'AI Funnel Builder',
         'AI App Builder',
