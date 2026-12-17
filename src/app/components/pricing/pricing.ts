@@ -87,7 +87,7 @@ export class Pricing {
       id: 'ultimate',
       name: 'Ultimate',
       image: 'info-box4.png',
-      badge: 'AI-Verse Stack Included',
+      badge: '',
       price: '₹30,000',
       billingPeriod: '+GST /month',
       commission: 'Zero Commissions',
@@ -96,9 +96,9 @@ export class Pricing {
         'Includes all features available in the Advanced Plan +',
         // ' AI',
         'Theme AI',
-        'AI Funnel Builder',
+        // 'AI Funnel Builder',
         'AI App Builder',
-        '1000 AI Credits',
+        // '1000 AI Credits',
         'Customer Success Manager'
       ]
     }
