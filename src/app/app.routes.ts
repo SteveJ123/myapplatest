@@ -11,6 +11,7 @@ import { Pricing } from './components/pricing/pricing';
 import { Preview } from './components/preview/preview';
 import { DomainHosting } from './components/domain-hosting/domain-hosting';
 import { GraphicDesign } from './components/graphic-design/graphic-design';
+import { AffiliateRegister } from './components/affiliate-register/affiliate-register';
 
 
 export const routes: Routes = [
@@ -27,5 +28,6 @@ export const routes: Routes = [
    { path: 'graphic-design', component:  GraphicDesign},
    { path: 'domain-hosting', component:  DomainHosting},
    { path: 'price', component: Pricing },
+   { path: 'login', component: AffiliateRegister },
   { path: '**', redirectTo: '' },
 ];

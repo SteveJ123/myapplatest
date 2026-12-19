@@ -1,0 +1,323 @@
+<div class="min-h-screen  px-4 py-10 text-slate-100">
+  <div class="mx-auto max-w-3xl">
+    @if (registeredAffiliate(); as aff) {
+      <div class="rounded-2xl border border-emerald-500/30 bg-slate-900 p-8 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="inline-flex items-center rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-emerald-300">
+              {{ aff.status }}
+            </span>
+            <h2 class="mt-3 text-2xl font-bold text-white">Welcome, {{ aff.fullName }}</h2>
+            <p class="mt-1 text-sm text-slate-400">
+              Commission rate: <strong class="text-slate-200">{{ aff.commissionRatePercent }}%</strong> · Tier:
+              <strong class="uppercase text-slate-200">{{ aff.tier }}</strong>
+            </p>
+          </div>
+          <button
+            type="button"
+            (click)="resetRegistration()"
+            class="rounded-lg border border-slate-700 px-3.5 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800"
+          >
+            Register Another
+          </button>
+        </div>
+
+        <div class="mt-6 grid gap-4 sm:grid-cols-2">
+          <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+            <p class="text-xs uppercase tracking-wider text-slate-400">Referral Code</p>
+            <p class="mt-1 font-mono text-lg font-semibold text-amber-300">{{ aff.referralCode }}</p>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+            <p class="text-xs uppercase tracking-wider text-slate-400">Payout Method</p>
+            <p class="mt-1 text-sm font-medium uppercase text-slate-200">
+              {{ aff.payoutDetails.method }}
+              @if (aff.payoutDetails.bankAccountLast4) {
+                <span class="text-slate-400">· •••• {{ aff.payoutDetails.bankAccountLast4 }}</span>
+              }
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-4 rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+          <p class="text-xs uppercase tracking-wider text-slate-400">Shareable Referral Link</p>
+          <div class="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
+            <input
+              type="text"
+              readonly
+              [value]="aff.referralLink"
+              class="w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 font-mono text-sm text-slate-200"
+            />
+            <button
+              type="button"
+              (click)="copyReferralLink()"
+              class="shrink-0 rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300"
+            >
+              {{ copiedLink() ? 'Copied' : 'Copy Link' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    } @else {
+      <form
+        [formGroup]="form"
+        (ngSubmit)="submit()"
+        novalidate
+        class="space-y-8 rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl sm:p-8"
+      >
+        <div class="border-b border-slate-800 pb-5">
+          <p class="text-xs font-semibold uppercase tracking-widest text-amber-400">Partner Program</p>
+          <h1 class="mt-1 text-2xl font-bold text-white sm:text-3xl">Affiliate Registration</h1>
+          <p class="mt-1.5 text-sm text-slate-400">
+            Create your partner login, link your traffic channels, and configure payout preferences.
+          </p>
+        </div>
+
+        @if (errorMessage()) {
+          <div class="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
+            {{ errorMessage() }}
+          </div>
+        }
+
+        <!-- Account Credentials -->
+        <section class="space-y-4">
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300">Account Details</h2>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label class="mb-1.5 block text-xs font-medium text-slate-300">Full Name *</label>
+              <input
+                type="text"
+                formControlName="fullName"
+                placeholder="Ananya Sharma"
+                class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none"
+              />
+              @if (form.controls.fullName.touched && form.controls.fullName.invalid) {
+                <p class="mt-1 text-xs text-rose-400">Full name is required.</p>
+              }
+            </div>
+
+            <div>
+              <label class="mb-1.5 block text-xs font-medium text-slate-300">Email Address *</label>
+              <input
+                type="email"
+                formControlName="email"
+                placeholder="partner@example.com"
+                class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none"
+              />
+              @if (form.controls.email.touched && form.controls.email.invalid) {
+                <p class="mt-1 text-xs text-rose-400">Enter a valid email address.</p>
+              }
+            </div>
+
+            <div>
+              <label class="mb-1.5 block text-xs font-medium text-slate-300">Password (min 8 chars) *</label>
+              <input
+                type="password"
+                formControlName="password"
+                placeholder="••••••••"
+                class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none"
+              />
+              @if (form.controls.password.touched && form.controls.password.invalid) {
+                <p class="mt-1 text-xs text-rose-400">Password must be at least 8 characters.</p>
+              }
+            </div>
+
+            <div>
+              <label class="mb-1.5 block text-xs font-medium text-slate-300">Phone</label>
+              <input
+                type="tel"
+                formControlName="phone"
+                placeholder="+91 98765 43210"
+                class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none"
+              />
+            </div>
+          </div>
+        </section>
+
+        <!-- Referral & Traffic Profile -->
+        <!-- <section class="space-y-4 border-t border-slate-800 pt-6">
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300">Promotion Profile</h2>
+          <div class="grid gap-4 sm:grid-cols-3">
+            <div>
+              <label class="mb-1.5 block text-xs font-medium text-slate-300">Company / Brand</label>
+              <input
+                type="text"
+                formControlName="companyOrBrand"
+                placeholder="Creator Studio"
+                class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label class="mb-1.5 block text-xs font-medium text-slate-300">Website / Social URL</label>
+              <input
+                type="url"
+                formControlName="websiteOrSocialUrl"
+                placeholder="https://youtube.com/@handle"
+                class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label class="mb-1.5 block text-xs font-medium text-slate-300">Invite Code (Optional)</label>
+              <input
+                type="text"
+                formControlName="referredByCode"
+                placeholder="PARTNER123"
+                class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 font-mono text-sm uppercase text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div>
+            <p class="mb-2 text-xs font-medium text-slate-300">Primary Traffic Sources</p>
+            <div class="flex flex-wrap gap-2">
+              @for (opt of trafficOptions; track opt.value) {
+                <button
+                  type="button"
+                  (click)="toggleTrafficSource(opt.value)"
+                  [class]="
+                    hasTrafficSource(opt.value)
+                      ? 'border-amber-400 bg-amber-400/15 text-amber-200'
+                      : 'border-slate-700 bg-slate-950 text-slate-400 hover:border-slate-600'
+                  "
+                  class="rounded-full border px-3.5 py-1.5 text-xs font-medium transition"
+                >
+                  {{ opt.label }}
+                </button>
+              }
+            </div>
+          </div>
+        </section> -->
+
+        <!-- Payout Details -->
+        <section class="space-y-4 border-t border-slate-800 pt-6">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300">Payout Details</h2>
+            <span class="text-xs text-slate-400">PAN / Tax ID is optional at signup</span>
+          </div>
+
+          <div class="grid gap-3 sm:grid-cols-3">
+            @for (method of payoutMethods; track method.value) {
+              <label
+                [class]="
+                  selectedPayoutMethod() === method.value
+                    ? 'border-amber-400 bg-amber-400/10'
+                    : 'border-slate-800 bg-slate-950/60 hover:border-slate-700'
+                "
+                class="cursor-pointer rounded-xl border p-3.5 transition"
+              >
+                <input
+                  type="radio"
+                  class="sr-only"
+                  formControlName="payoutMethod"
+                  [value]="method.value"
+                />
+                <p class="text-sm font-semibold text-white">{{ method.label }}</p>
+                <p class="mt-0.5 text-xs text-slate-400">{{ method.hint }}</p>
+              </label>
+            }
+          </div>
+
+          @if (isUpiSelected()) {
+            <div>
+              <label class="mb-1.5 block text-xs font-medium text-slate-300">UPI ID *</label>
+              <input
+                type="text"
+                formControlName="upiId"
+                placeholder="name@okicici"
+                class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none"
+              />
+              @if (form.controls.upiId.touched && form.controls.upiId.invalid) {
+                <p class="mt-1 text-xs text-rose-400">Enter a valid UPI ID (e.g., name@bank).</p>
+              }
+            </div>
+          }
+
+          @if (isBankSelected()) {
+            <div class="grid gap-4 sm:grid-cols-3">
+              <div>
+                <label class="mb-1.5 block text-xs font-medium text-slate-300">Account Holder *</label>
+                <input
+                  type="text"
+                  formControlName="bankAccountHolder"
+                  placeholder="Ananya Sharma"
+                  class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label class="mb-1.5 block text-xs font-medium text-slate-300">Account Number *</label>
+                <input
+                  type="text"
+                  inputmode="numeric"
+                  formControlName="bankAccountNumber"
+                  placeholder="123456789012"
+                  class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 font-mono text-sm text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label class="mb-1.5 block text-xs font-medium text-slate-300">IFSC Code *</label>
+                <input
+                  type="text"
+                  formControlName="ifscCode"
+                  placeholder="HDFC0001234"
+                  class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 font-mono text-sm uppercase text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none"
+                />
+              </div>
+            </div>
+          }
+
+          @if (isPaypalSelected()) {
+            <div>
+              <label class="mb-1.5 block text-xs font-medium text-slate-300">PayPal Email *</label>
+              <input
+                type="email"
+                formControlName="paypalEmail"
+                placeholder="payouts@example.com"
+                class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none"
+              />
+            </div>
+          }
+
+          <div class="max-w-sm">
+            <label class="mb-1.5 block text-xs font-medium text-slate-300">PAN / Tax ID (Optional)</label>
+            <input
+              type="text"
+              formControlName="taxIdOrPan"
+              placeholder="ABCDE1234F"
+              class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 font-mono text-sm uppercase text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none"
+            />
+          </div>
+        </section>
+
+        <!-- Terms & Submit -->
+        <div class="space-y-4 border-t border-slate-800 pt-6">
+          <label class="flex items-start gap-3 text-sm text-slate-300">
+            <input
+              type="checkbox"
+              formControlName="acceptTerms"
+              class="mt-1 h-4 w-4 rounded border-slate-600 bg-slate-950 text-amber-400 focus:ring-amber-400"
+            />
+            <span>I accept the affiliate program terms, attribution rules, and payout policies. *</span>
+          </label>
+          @if (form.controls.acceptTerms.touched && form.controls.acceptTerms.invalid) {
+            <p class="text-xs text-rose-400">You must accept the affiliate program terms to continue.</p>
+          }
+
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <a routerLink="/affiliate/login" class="text-sm text-amber-300 hover:underline">
+              Already an affiliate? Sign in
+            </a>
+            <button
+              type="submit"
+              [disabled]="submitting()"
+              class="rounded-xl bg-amber-400 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {{ submitting() ? 'Creating Account...' : 'Create Affiliate Account' }}
+            </button>
+          </div>
+        </div>
+      </form>
+    }
+  </div>
+</div>
+
